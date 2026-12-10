@@ -30,6 +30,7 @@ ML-DSA rather than a draft scheme.
 - `python/qcore_domain.py` domain separation by FIPS 204 context, with `gen_domain_vectors.py`
 - `SPEC-domain-separation.md` the domain separation specification
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
+- `js/verify.mjs` the same corpus verified under `@noble/post-quantum`, the library the TRON wallet work uses
 
 ## The corpus
 
@@ -44,14 +45,16 @@ Base58Check, giving the standard 21 byte T address.
 ## Why it holds up to review
 
 The vectors are produced with OpenSSL, which is independent of the BouncyCastle
-implementation java-tron uses. The Java step then verifies the same corpus under
-BouncyCastle 1.84. Two independent implementations agreeing is interop evidence,
-not one library agreeing with itself.
+implementation java-tron uses. The Java step verifies the same corpus under
+BouncyCastle 1.84, and the JS step verifies it under `@noble/post-quantum`. Three
+independent implementations agreeing, across the node, a wallet and an external
+producer, is interop evidence, not one library agreeing with itself.
 
 Latest run
 
 - self check, 12 positives verify, 6 negatives reject, 0 unexpected
 - BouncyCastle 1.84, 12 positives verify, 3 crypto negatives reject, 0 unexpected
+- noble JS, 12 positives verify and bind the same address, 5 negatives reject, 0 unexpected
 
 ## Run it
 

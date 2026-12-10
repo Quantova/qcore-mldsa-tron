@@ -1,0 +1,15 @@
+{
+  "name": "qcore-mldsa-tron-js",
+  "version": "1.0.0",
+  "description": "Verify the QCore TIP-899 ML-DSA-44 corpus with @noble/post-quantum",
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs"
+  },
+  "author": "Paul O'Neil, founder of Quantova",
+  "license": "MIT",
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@noble/post-quantum": "0.4.1"
+  }
+}
