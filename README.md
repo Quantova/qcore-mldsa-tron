@@ -31,6 +31,7 @@ ML-DSA rather than a draft scheme.
 - `python/qcore_domain.py` domain separation by FIPS 204 context, with `gen_domain_vectors.py`
 - `python/qcore_message.py` off-chain message signing, sign in with TRON, with `gen_message_selfcheck.py`
 - `SPEC-domain-separation.md` the domain separation specification
+- `TIP-DRAFT-pq-transport.md` a TIP draft for the hybrid post quantum node transport
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 - `js/verify.mjs` the same corpus verified under `@noble/post-quantum`, the library the TRON wallet work uses
 - `js/qcore_sign.mjs` the wallet side signer, ML-DSA over a TRON target plus the PQAuthSig fields and T-address, with `sign_selfcheck.mjs`
