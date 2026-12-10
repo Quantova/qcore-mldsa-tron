@@ -1,0 +1,90 @@
+# QCore ML-DSA for TRON
+
+Quantova's reference for post quantum transaction signing on TRON using ML-DSA,
+the finalised NIST FIPS 204 standard, as specified by [TIP-899](https://github.com/tronprotocol/tips/issues/899).
+
+Author Paul O'Neil, founder of Quantova.
+
+## What this is
+
+TIP-899 introduces post quantum signatures to TRON. This package is the ML-DSA
+side done to the finalised NIST standard, with a conformance vector corpus and
+an independent cross check so any client can prove byte for byte that it matches.
+
+ML-DSA is the choice here because it is finalised in FIPS 204 and its key
+generation is reproducible across platforms and runtimes. That reproducibility
+matters for witnesses, wallets and custody, and it is why QCore standardises on
+ML-DSA rather than a draft scheme.
+
+## Contents
+
+- `vectors/tip899_mldsa44_vectors.json` the conformance corpus
+- `python/qcore_mldsa.py` the reference, key generation, signing, verification, TIP-899 encoding and address binding
+- `python/gen_vectors.py` regenerates the corpus and self checks every vector
+- `python/bench.py` sizes and timings for the ML-DSA family
+- `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
+
+## The corpus
+
+ML-DSA-44, public key fixed at 1312 bytes, signature fixed at 2420 bytes. It
+covers the four TIP-899 signature scenarios, transaction, block, relay handshake
+and the TVM precompile message slot, with three independent keys. It adds six
+negative cases, a flipped signature byte, a tampered message, a wrong public key,
+a short signature, an over length public key and the unknown scheme tag. Each
+address follows the TIP-899 binding, `0x41` then `Keccak-256(public_key)[12..32]`,
+Base58Check, giving the standard 21 byte T address.
+
+## Why it holds up to review
+
+The vectors are produced with OpenSSL, which is independent of the BouncyCastle
+implementation java-tron uses. The Java step then verifies the same corpus under
+BouncyCastle 1.84. Two independent implementations agreeing is interop evidence,
+not one library agreeing with itself.
+
+Latest run
+
+- self check, 12 positives verify, 6 negatives reject, 0 unexpected
+- BouncyCastle 1.84, 12 positives verify, 3 crypto negatives reject, 0 unexpected
+
+## Run it
+
+Python, needs OpenSSL 3.5 or later for ML-DSA, `pycryptodome` and `base58`.
+
+```
+cd python
+python3 gen_vectors.py
+python3 bench.py
+```
+
+Java, needs JDK 17 and Maven. Uses `bcprov-jdk18on` 1.84, the version java-tron pins.
+
+```
+cd java
+mvn -q compile exec:java
+```
+
+## Sizes
+
+| scheme | public key | signature | public key plus signature |
+| --- | --- | --- | --- |
+| ML-DSA-44 | 1312 | 2420 | 3732 |
+| ML-DSA-65 | 1952 | 3309 | 5261 |
+| ML-DSA-87 | 2592 | 4627 | 7219 |
+
+The ML-DSA-44 authenticator of 3732 bytes matches the TIP-899 published figure of
+about 3851 bytes for a transfer that carries the signature and the public key.
+
+## How TRON uses it
+
+Take the corpus as the canonical ML-DSA-44 interop fixture for the java-tron test
+suite, and run `gen_vectors.py` in CI to regenerate it. Wallets and SDKs verify
+against the same file, so every implementation signs and verifies identically and
+new clients have a fixed target to test against.
+
+## Standard and references
+
+NIST FIPS 204 ML-DSA. TRON TIP-899 Post-Quantum Signature Support.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
