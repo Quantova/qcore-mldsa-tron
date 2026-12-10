@@ -22,6 +22,8 @@ ML-DSA rather than a draft scheme.
 - `python/qcore_mldsa.py` the reference, key generation, signing, verification, TIP-899 encoding and address binding
 - `python/gen_vectors.py` regenerates the corpus and self checks every vector
 - `python/bench.py` sizes and timings for the ML-DSA family
+- `python/qcore_hd.py` hierarchical deterministic derivation of ML-DSA accounts from a mnemonic
+- `python/gen_hd_vectors.py` regenerates and self checks the HD derivation vectors
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 
 ## The corpus
@@ -80,6 +82,24 @@ Take the corpus as the canonical ML-DSA-44 interop fixture for the java-tron tes
 suite, and run `gen_vectors.py` in CI to regenerate it. Wallets and SDKs verify
 against the same file, so every implementation signs and verifies identically and
 new clients have a fixed target to test against.
+
+## HD derivation
+
+ML-DSA key generation takes a 32 byte seed and is reproducible, so a wallet holds
+one mnemonic and derives every ML-DSA account from it. This is the reason QCore
+stands on ML-DSA. The path is walked with SLIP-0010 over the ed25519 node
+function, hardened at every level because a lattice key has no public child
+derivation, and the 32 byte node private key is the ML-DSA seed.
+
+```
+m / 44' / 195' / account' / change' / index'
+```
+
+195 is the TRON coin type. `python/gen_hd_vectors.py` derives a set of accounts
+from the canonical BIP-39 test mnemonic and checks that every path is
+deterministic across runs and that each derived key signs and verifies. The
+fixed vectors are in `vectors/qcore_hd_vectors.json` so any wallet can confirm it
+derives the same addresses.
 
 ## Standard and references
 
