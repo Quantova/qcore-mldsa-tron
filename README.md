@@ -26,6 +26,7 @@ ML-DSA rather than a draft scheme.
 - `python/gen_hd_vectors.py` regenerates and self checks the HD derivation vectors
 - `python/verify_vectors.py` audits the committed corpora forwards and backwards and rebuilds the Java input
 - `python/qcore_hybrid.py` composite hybrid, secp256k1 bound to ML-DSA, with `gen_hybrid_vectors.py`
+- `python/qcore_kem.py` hybrid handshake secret, X25519 with ML-KEM-768, with `gen_kem_vectors.py`
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 
 ## The corpus
@@ -116,6 +117,17 @@ broken. The address binds to the whole composite public key, the secp256k1 point
 then the ML-DSA public key, so neither half can be swapped. `gen_hybrid_vectors.py`
 proves the positive case and that breaking either half, changing the target or
 swapping either key is rejected.
+
+## Node transport
+
+TIP-899 authenticates the relay handshake with a signature but leaves the key
+exchange classical, so recorded node traffic can be read once X25519 is broken.
+`python/qcore_kem.py` derives the handshake secret from two exchanges at once,
+X25519 and ML-KEM-768 under FIPS 203, combined with HKDF so the secret stays
+hidden unless both are broken. The combiner binds the full transcript, so a man
+in the middle cannot swap the ciphertext or the ephemeral public key.
+`gen_kem_vectors.py` proves the two sides agree and that either tamper is caught.
+This part needs liboqs for ML-KEM, `brew install liboqs` then `pip install liboqs-python`.
 
 ## Standard and references
 

@@ -1,0 +1,11 @@
+{
+  "name": "QCore hybrid handshake self check for TRON",
+  "author": "Paul O'Neil, founder of Quantova",
+  "scheme": "X25519 with ML-KEM-768, FIPS 203, HKDF-SHA256 combiner",
+  "secret_bytes": 32,
+  "checks": {
+    "roundtrip_match": true,
+    "tampered_ciphertext_rejected": true,
+    "tampered_x25519_rejected": true
+  }
+}
