@@ -6,9 +6,10 @@
     "transaction": "TRON/pq/tx/v1",
     "block": "TRON/pq/block/v1",
     "relay_handshake": "TRON/pq/relay/v1",
-    "tvm": "TRON/pq/tvm/v1"
+    "tvm": "TRON/pq/tvm/v1",
+    "offchain": "TRON/pq/offchain/v1"
   },
-  "count": 20,
+  "count": 30,
   "cases": [
     {
       "signed_as": "transaction",
@@ -36,6 +37,12 @@
     },
     {
       "signed_as": "transaction",
+      "checked_as": "offchain",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "transaction",
       "checked_as": "empty_context",
       "expected": "reject",
       "result": "reject"
@@ -66,6 +73,12 @@
     },
     {
       "signed_as": "block",
+      "checked_as": "offchain",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "block",
       "checked_as": "empty_context",
       "expected": "reject",
       "result": "reject"
@@ -96,6 +109,12 @@
     },
     {
       "signed_as": "relay_handshake",
+      "checked_as": "offchain",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "relay_handshake",
       "checked_as": "empty_context",
       "expected": "reject",
       "result": "reject"
@@ -126,6 +145,48 @@
     },
     {
       "signed_as": "tvm",
+      "checked_as": "offchain",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "tvm",
+      "checked_as": "empty_context",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "offchain",
+      "checked_as": "offchain",
+      "expected": "valid",
+      "result": "valid"
+    },
+    {
+      "signed_as": "offchain",
+      "checked_as": "transaction",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "offchain",
+      "checked_as": "block",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "offchain",
+      "checked_as": "relay_handshake",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "offchain",
+      "checked_as": "tvm",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "offchain",
       "checked_as": "empty_context",
       "expected": "reject",
       "result": "reject"

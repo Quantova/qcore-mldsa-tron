@@ -18,6 +18,7 @@ CONTEXT = {
     "block": b"TRON/pq/block/v1",
     "relay_handshake": b"TRON/pq/relay/v1",
     "tvm": b"TRON/pq/tvm/v1",
+    "offchain": b"TRON/pq/offchain/v1",
 }
 
 

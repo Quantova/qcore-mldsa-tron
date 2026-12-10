@@ -22,6 +22,7 @@ context, one per channel.
 | block | `TRON/pq/block/v1` |
 | relay handshake | `TRON/pq/relay/v1` |
 | TVM | `TRON/pq/tvm/v1` |
+| off-chain message | `TRON/pq/offchain/v1` |
 
 The signer sets the context for its channel. The verifier requires the matching
 context. A signature made for one channel does not verify on another.

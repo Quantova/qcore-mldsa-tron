@@ -29,6 +29,7 @@ ML-DSA rather than a draft scheme.
 - `python/qcore_hybrid.py` composite hybrid, secp256k1 bound to ML-DSA, with `gen_hybrid_vectors.py`
 - `python/qcore_kem.py` hybrid handshake secret, X25519 with ML-KEM-768, with `gen_kem_vectors.py`
 - `python/qcore_domain.py` domain separation by FIPS 204 context, with `gen_domain_vectors.py`
+- `python/qcore_message.py` off-chain message signing, sign in with TRON, with `gen_message_selfcheck.py`
 - `SPEC-domain-separation.md` the domain separation specification
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 - `js/verify.mjs` the same corpus verified under `@noble/post-quantum`, the library the TRON wallet work uses
@@ -149,6 +150,16 @@ verifier requires the matching context, so a signature made for one channel
 cannot be replayed on another. See [SPEC-domain-separation.md](SPEC-domain-separation.md).
 `gen_domain_vectors.py` proves every matching check passes and every cross
 purpose check and the empty context are rejected.
+
+## Off-chain message signing
+
+Dapps need a signature that proves control of an account without a transaction,
+sign in with TRON and the like. `python/qcore_message.py` signs the TRON personal
+message digest with ML-DSA under a dedicated off-chain context. Because that
+context differs from every on-chain channel, an off-chain signature can never be
+replayed as a transaction, a block, a handshake or a TVM check.
+`gen_message_selfcheck.py` proves it verifies, that a tampered message or wrong
+key is rejected, and that it does not verify under the transaction context.
 
 ## Key storage
 
