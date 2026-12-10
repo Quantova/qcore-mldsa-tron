@@ -25,6 +25,7 @@ ML-DSA rather than a draft scheme.
 - `python/qcore_hd.py` hierarchical deterministic derivation of ML-DSA accounts from a mnemonic
 - `python/gen_hd_vectors.py` regenerates and self checks the HD derivation vectors
 - `python/verify_vectors.py` audits the committed corpora forwards and backwards and rebuilds the Java input
+- `python/qcore_keystore.py` an encrypted keystore for ML-DSA keys, scrypt and AES-256-GCM, with `gen_keystore_selfcheck.py`
 - `python/qcore_hybrid.py` composite hybrid, secp256k1 bound to ML-DSA, with `gen_hybrid_vectors.py`
 - `python/qcore_kem.py` hybrid handshake secret, X25519 with ML-KEM-768, with `gen_kem_vectors.py`
 - `python/qcore_domain.py` domain separation by FIPS 204 context, with `gen_domain_vectors.py`
@@ -148,6 +149,17 @@ verifier requires the matching context, so a signature made for one channel
 cannot be replayed on another. See [SPEC-domain-separation.md](SPEC-domain-separation.md).
 `gen_domain_vectors.py` proves every matching check passes and every cross
 purpose check and the empty context are rejected.
+
+## Key storage
+
+TIP-899 stores a witness PQ key as a plaintext hex JSON file, which leaves the
+private key in the clear on disk. `python/qcore_keystore.py` encrypts the 32 byte
+ML-DSA seed under a passphrase with scrypt and AES-256-GCM, so the file at rest is
+useless without the passphrase and any tampering is caught by the GCM tag. Load
+regenerates the full key and the same address because ML-DSA keygen from a seed is
+reproducible. `gen_keystore_selfcheck.py` proves the round trip, that a wrong
+passphrase and a tampered file are rejected, and that the seed never appears in
+the clear.
 
 ## Standard and references
 

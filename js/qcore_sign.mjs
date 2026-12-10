@@ -17,7 +17,7 @@ export const SIGNATURE_LENGTH = 2420;
 
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
-function base58encode(bytes) {
+export function base58encode(bytes) {
   let num = 0n;
   for (const b of bytes) num = num * 256n + BigInt(b);
   let out = '';
