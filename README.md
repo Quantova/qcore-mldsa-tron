@@ -31,6 +31,7 @@ ML-DSA rather than a draft scheme.
 - `SPEC-domain-separation.md` the domain separation specification
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 - `js/verify.mjs` the same corpus verified under `@noble/post-quantum`, the library the TRON wallet work uses
+- `js/qcore_sign.mjs` the wallet side signer, ML-DSA over a TRON target plus the PQAuthSig fields and T-address, with `sign_selfcheck.mjs`
 
 ## The corpus
 
@@ -55,6 +56,10 @@ Latest run
 - self check, 12 positives verify, 6 negatives reject, 0 unexpected
 - BouncyCastle 1.84, 12 positives verify, 3 crypto negatives reject, 0 unexpected
 - noble JS, 12 positives verify and bind the same address, 5 negatives reject, 0 unexpected
+
+Interop runs both ways. A signature produced by the `js/qcore_sign.mjs` wallet
+signer with noble is accepted by the OpenSSL verifier and binds the same address,
+so the bytes wallets emit are the bytes the node and the external tools accept.
 
 ## Run it
 
