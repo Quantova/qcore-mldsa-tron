@@ -24,6 +24,8 @@ ML-DSA rather than a draft scheme.
 - `python/bench.py` sizes and timings for the ML-DSA family
 - `python/qcore_hd.py` hierarchical deterministic derivation of ML-DSA accounts from a mnemonic
 - `python/gen_hd_vectors.py` regenerates and self checks the HD derivation vectors
+- `python/verify_vectors.py` audits the committed corpora forwards and backwards and rebuilds the Java input
+- `python/qcore_hybrid.py` composite hybrid, secp256k1 bound to ML-DSA, with `gen_hybrid_vectors.py`
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 
 ## The corpus
@@ -79,9 +81,13 @@ about 3851 bytes for a transfer that carries the signature and the public key.
 ## How TRON uses it
 
 Take the corpus as the canonical ML-DSA-44 interop fixture for the java-tron test
-suite, and run `gen_vectors.py` in CI to regenerate it. Wallets and SDKs verify
-against the same file, so every implementation signs and verifies identically and
-new clients have a fixed target to test against.
+suite. The vectors are fixed and checked in. CI runs `verify_vectors.py`, which
+re-verifies every committed vector, recomputes every address and rebuilds the
+Java cross-check input, and the Java step then verifies the same corpus under
+BouncyCastle 1.84. `gen_vectors.py` is only for minting a fresh corpus when the
+fixture is intentionally updated. Wallets and SDKs verify against the same file,
+so every implementation signs and verifies identically and new clients have a
+fixed target to test against.
 
 ## HD derivation
 
@@ -100,6 +106,16 @@ from the canonical BIP-39 test mnemonic and checks that every path is
 deterministic across runs and that each derived key signs and verifies. The
 fixed vectors are in `vectors/qcore_hd_vectors.json` so any wallet can confirm it
 derives the same addresses.
+
+## Composite hybrid
+
+For the migration window `python/qcore_hybrid.py` binds a secp256k1 signature and
+an ML-DSA signature into one authenticator over the same target. It verifies only
+when both halves verify, so the account stays safe if either primitive is later
+broken. The address binds to the whole composite public key, the secp256k1 point
+then the ML-DSA public key, so neither half can be swapped. `gen_hybrid_vectors.py`
+proves the positive case and that breaking either half, changing the target or
+swapping either key is rejected.
 
 ## Standard and references
 
