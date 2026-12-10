@@ -27,6 +27,8 @@ ML-DSA rather than a draft scheme.
 - `python/verify_vectors.py` audits the committed corpora forwards and backwards and rebuilds the Java input
 - `python/qcore_hybrid.py` composite hybrid, secp256k1 bound to ML-DSA, with `gen_hybrid_vectors.py`
 - `python/qcore_kem.py` hybrid handshake secret, X25519 with ML-KEM-768, with `gen_kem_vectors.py`
+- `python/qcore_domain.py` domain separation by FIPS 204 context, with `gen_domain_vectors.py`
+- `SPEC-domain-separation.md` the domain separation specification
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 
 ## The corpus
@@ -128,6 +130,16 @@ hidden unless both are broken. The combiner binds the full transcript, so a man
 in the middle cannot swap the ciphertext or the ephemeral public key.
 `gen_kem_vectors.py` proves the two sides agree and that either tamper is caught.
 This part needs liboqs for ML-KEM, `brew install liboqs` then `pip install liboqs-python`.
+
+## Domain separation
+
+A plain TIP-899 signature carries no statement of its purpose, so a transaction,
+a block, a relay handshake and a TVM check are separated only by their targets.
+QCore binds a purpose label as the FIPS 204 context, one per channel, and the
+verifier requires the matching context, so a signature made for one channel
+cannot be replayed on another. See [SPEC-domain-separation.md](SPEC-domain-separation.md).
+`gen_domain_vectors.py` proves every matching check passes and every cross
+purpose check and the empty context are rejected.
 
 ## Standard and references
 

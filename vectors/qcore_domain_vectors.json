@@ -1,0 +1,134 @@
+{
+  "name": "QCore ML-DSA domain separation proof for TRON",
+  "author": "Paul O'Neil, founder of Quantova",
+  "mechanism": "FIPS 204 ML-DSA context string, one label per channel",
+  "contexts": {
+    "transaction": "TRON/pq/tx/v1",
+    "block": "TRON/pq/block/v1",
+    "relay_handshake": "TRON/pq/relay/v1",
+    "tvm": "TRON/pq/tvm/v1"
+  },
+  "count": 20,
+  "cases": [
+    {
+      "signed_as": "transaction",
+      "checked_as": "transaction",
+      "expected": "valid",
+      "result": "valid"
+    },
+    {
+      "signed_as": "transaction",
+      "checked_as": "block",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "transaction",
+      "checked_as": "relay_handshake",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "transaction",
+      "checked_as": "tvm",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "transaction",
+      "checked_as": "empty_context",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "block",
+      "checked_as": "block",
+      "expected": "valid",
+      "result": "valid"
+    },
+    {
+      "signed_as": "block",
+      "checked_as": "transaction",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "block",
+      "checked_as": "relay_handshake",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "block",
+      "checked_as": "tvm",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "block",
+      "checked_as": "empty_context",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "relay_handshake",
+      "checked_as": "relay_handshake",
+      "expected": "valid",
+      "result": "valid"
+    },
+    {
+      "signed_as": "relay_handshake",
+      "checked_as": "transaction",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "relay_handshake",
+      "checked_as": "block",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "relay_handshake",
+      "checked_as": "tvm",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "relay_handshake",
+      "checked_as": "empty_context",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "tvm",
+      "checked_as": "tvm",
+      "expected": "valid",
+      "result": "valid"
+    },
+    {
+      "signed_as": "tvm",
+      "checked_as": "transaction",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "tvm",
+      "checked_as": "block",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "tvm",
+      "checked_as": "relay_handshake",
+      "expected": "reject",
+      "result": "reject"
+    },
+    {
+      "signed_as": "tvm",
+      "checked_as": "empty_context",
+      "expected": "reject",
+      "result": "reject"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "name": "QCore composite hybrid vectors for TRON, secp256k1 bound to ML-DSA",
   "author": "Paul O'Neil, founder of Quantova",
   "note": "a composite passes only when both halves verify over the same target",
-  "composite_address": "TELUAeWh5wHZaYx23LajDS4xXkpqL9ipTq",
+  "composite_address": "TJgthNrndhhExysTeGif2G4RzymrUYprQp",
   "count": 6,
   "cases": [
     {
