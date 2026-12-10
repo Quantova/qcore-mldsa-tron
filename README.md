@@ -30,6 +30,7 @@ ML-DSA rather than a draft scheme.
 - `python/qcore_kem.py` hybrid handshake secret, X25519 with ML-KEM-768, with `gen_kem_vectors.py`
 - `python/qcore_domain.py` domain separation by FIPS 204 context, with `gen_domain_vectors.py`
 - `python/qcore_message.py` off-chain message signing, sign in with TRON, with `gen_message_selfcheck.py`
+- `python/qcore_tvm.py` the TIP-899 precompile input for on-chain verification, with `gen_tvm_selfcheck.py` and `examples/VerifyMLDSA.sol`
 - `SPEC-domain-separation.md` the domain separation specification
 - `TIP-DRAFT-pq-transport.md` a TIP draft for the hybrid post quantum node transport
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
@@ -151,6 +152,16 @@ verifier requires the matching context, so a signature made for one channel
 cannot be replayed on another. See [SPEC-domain-separation.md](SPEC-domain-separation.md).
 `gen_domain_vectors.py` proves every matching check passes and every cross
 purpose check and the empty context are rejected.
+
+## Smart contracts
+
+A contract verifies an ML-DSA-44 signature through the TIP-899 precompile at
+`0x02000018`. `python/qcore_tvm.py` builds the precompile input in the exact
+TIP-899 layout, the message then the 2420 byte signature then the 1312 byte public
+key, and reads it back, so a dapp can prepare the call off chain and be sure the
+bytes are right. `examples/VerifyMLDSA.sol` is a small contract that makes the
+call. `gen_tvm_selfcheck.py` confirms the length, the round trip, that the carried
+bytes verify, and that a flipped byte no longer verifies.
 
 ## Off-chain message signing
 
