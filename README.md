@@ -36,6 +36,7 @@ ML-DSA rather than a draft scheme.
 - `java/` the same corpus verified under BouncyCastle 1.84, the exact library java-tron ships
 - `js/verify.mjs` the same corpus verified under `@noble/post-quantum`, the library the TRON wallet work uses
 - `js/qcore_sign.mjs` the wallet side signer, ML-DSA over a TRON target plus the PQAuthSig fields and T-address, with `sign_selfcheck.mjs`
+- `python/fuzz_interop.py` a cross implementation fuzz, hundreds of random cases signed by OpenSSL and verified under noble, with `js/verify_file.mjs`
 
 ## The corpus
 
@@ -64,6 +65,11 @@ Latest run
 Interop runs both ways. A signature produced by the `js/qcore_sign.mjs` wallet
 signer with noble is accepted by the OpenSSL verifier and binds the same address,
 so the bytes wallets emit are the bytes the node and the external tools accept.
+
+Beyond the fixed corpus, `python/fuzz_interop.py` signs hundreds of random keys
+and messages with OpenSSL and has noble verify every one and derive the same
+address, so a rare edge between the two implementations would surface. Latest run
+clean over 100 cases.
 
 ## Run it
 
