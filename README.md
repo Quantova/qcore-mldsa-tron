@@ -37,6 +37,10 @@ ML-DSA rather than a draft scheme.
 - `js/verify.mjs` the same corpus verified under `@noble/post-quantum`, the library the TRON wallet work uses
 - `js/qcore_sign.mjs` the wallet side signer, ML-DSA over a TRON target plus the PQAuthSig fields and T-address, with `sign_selfcheck.mjs`
 - `python/fuzz_interop.py` a cross implementation fuzz, hundreds of random cases signed by OpenSSL and verified under noble, with `js/verify_file.mjs`
+- `vectors/tip899_keyref_ordering_vectors.json` the key reference ordering vectors for the registry options under discussion
+- `python/verify_keyref_ordering.py` audits the ordering vectors against the reference rule
+- `js/verify_keyref_ordering.mjs` the same ordering vectors under Node
+- `java/src/main/java/KeyRefOrdering.java` the same ordering vectors under the JDK
 
 ## The corpus
 
@@ -86,6 +90,20 @@ Java, needs JDK 17 and Maven. Uses `bcprov-jdk18on` 1.84, the version java-tron 
 ```
 cd java
 mvn -q compile exec:java
+```
+
+Key reference ordering, no dependencies.
+
+```
+cd python
+python3 verify_keyref_ordering.py
+
+cd ../js
+node verify_keyref_ordering.mjs
+
+cd ../java/src/main/java
+javac KeyRefOrdering.java
+java KeyRefOrdering
 ```
 
 ## Sizes
@@ -189,6 +207,26 @@ regenerates the full key and the same address because ML-DSA keygen from a seed 
 reproducible. `gen_keystore_selfcheck.py` proves the round trip, that a wrong
 passphrase and a tampered file are rejected, and that the seed never appears in
 the clear.
+
+## Key reference ordering
+
+TIP-899 as drafted carries the full public key in every post quantum
+transaction, so verification is stateless and no transaction depends on a prior
+one. The registry options under discussion let a later transaction carry a short
+`key_ref` in place of the public key, which raises an ordering question, since a
+reference is only meaningful once the key it names is registered and nodes have
+to agree on when that is. `vectors/tip899_keyref_ordering_vectors.json` fixes the
+rule. A key_ref resolves against committed parent state with pending writes
+excluded. Admission resolves against the committed tip, so a registration that is
+only pending on one node does not admit a reference there and reject it
+elsewhere. A block resolves every reference against the parent end state, so a
+registration carried in the same block does not satisfy a reference in that
+block, in either internal order. After a reorg a requeued reference is kept only
+when its registration is present on the new branch, and a cached result is bound
+to the registry entry it resolved. The same vectors run under Python, Node and
+the JDK and the three agree, which is the determinism the rule exists to give.
+The ordering belongs to the registry options B and C and does not touch the
+Option A full public key path that TIP-899 adds today.
 
 ## Standard and references
 

@@ -1,0 +1,74 @@
+{
+  "rule": "key_ref ordering v1",
+  "tip": "TIP-899 post quantum signature support",
+  "applies_to": "the key_ref registry in options B and C, not the Option A full public key path that TIP-899 adds today",
+  "resolution": "committed parent state, pending writes excluded",
+  "author": "Paul O'Neil, Quantova Inc",
+  "cases": [
+    {
+      "case": "admit_pending_registration_not_visible",
+      "note": "admission resolves against committed state so a locally pending registration does not make the reference admissible",
+      "committed": [],
+      "pending": [{ "tx": "A", "registers": "K" }],
+      "op": { "kind": "admit", "tx": "B", "key_ref": "K" },
+      "expected": "reject"
+    },
+    {
+      "case": "admit_after_registration_committed",
+      "note": "once the registration is committed the reference admits",
+      "committed": [{ "registers": ["K"] }],
+      "pending": [],
+      "op": { "kind": "admit", "tx": "B", "key_ref": "K" },
+      "expected": "accept"
+    },
+    {
+      "case": "block_forward_reference_in_same_block",
+      "note": "a block cannot satisfy a reference with a registration carried in the same block",
+      "committed": [],
+      "op": { "kind": "validate_block", "block": [{ "tx": "A", "registers": "K" }, { "tx": "B", "key_ref": "K" }] },
+      "expected": "invalid"
+    },
+    {
+      "case": "block_reference_before_registration_in_same_block",
+      "note": "order inside the block does not change the result",
+      "committed": [],
+      "op": { "kind": "validate_block", "block": [{ "tx": "B", "key_ref": "K" }, { "tx": "A", "registers": "K" }] },
+      "expected": "invalid"
+    },
+    {
+      "case": "block_reference_against_committed_parent",
+      "note": "a reference to a key committed in the parent is valid",
+      "committed": [{ "registers": ["K"] }],
+      "op": { "kind": "validate_block", "block": [{ "tx": "B", "key_ref": "K" }] },
+      "expected": "valid"
+    },
+    {
+      "case": "block_h_registers_then_h1_reference_usable",
+      "note": "a key registered in block H is usable by reference from H plus one",
+      "committed": [{ "registers": ["J"] }, { "registers": ["K"] }],
+      "op": { "kind": "validate_block", "block": [{ "tx": "B", "key_ref": "K" }] },
+      "expected": "valid"
+    },
+    {
+      "case": "reorg_requeue_drops_reference_when_registration_absent",
+      "note": "after a switch to a branch without the registration the requeued reference is dropped",
+      "committed": [],
+      "op": { "kind": "reorg_requeue", "tx": "B", "key_ref": "K" },
+      "expected": "drop"
+    },
+    {
+      "case": "reorg_requeue_keeps_reference_when_registration_present",
+      "note": "if the registration is present on the new branch the requeued reference is kept",
+      "committed": [{ "registers": ["K"] }],
+      "op": { "kind": "reorg_requeue", "tx": "B", "key_ref": "K" },
+      "expected": "keep"
+    },
+    {
+      "case": "cache_bound_to_absent_registration_drops",
+      "note": "a cached result is bound to the registry entry it resolved and is dropped when that entry is absent at the new parent",
+      "committed": [{ "registers": ["M"] }],
+      "op": { "kind": "reorg_requeue", "tx": "B", "key_ref": "K" },
+      "expected": "drop"
+    }
+  ]
+}
